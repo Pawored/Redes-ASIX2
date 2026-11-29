@@ -4,19 +4,6 @@ Alumno: Pau Bonet
 
 Nginx queda confinado con un perfil de AppArmor creado en modo complain y aplicado en modo enforce. El servicio sigue respondiendo (200) y todo lo que no está en el perfil queda bloqueado (403 + DENIED).
 
-## Índice
-
-1. [Objetivo](#objetivo)
-2. [Entorno](#entorno)
-3. [Paso 1. Configuración inicial de Nginx](#paso-1-configuración-inicial-de-nginx)
-4. [Paso 2. Creación y ajuste del perfil con aa-genprof](#paso-2-creación-y-ajuste-del-perfil-con-aa-genprof)
-5. [Paso 3. Modo complain: evidencias de los registros](#paso-3-modo-complain-evidencias-de-los-registros)
-6. [Paso 4. Perfil final en modo enforce](#paso-4-perfil-final-en-modo-enforce)
-7. [Paso 5. Comprobación con el perfil en enforce](#paso-5-comprobación-con-el-perfil-en-enforce)
-8. [Diferencias entre los modos complain y enforce](#diferencias-entre-los-modos-complain-y-enforce)
-9. [Reflexión](#reflexión-qué-accesos-fue-necesario-permitir-y-por-qué)
-10. [Anexos](#anexos)
-
 ## Objetivo
 
 1. Instalar Nginx en Ubuntu con un sitio de prueba.

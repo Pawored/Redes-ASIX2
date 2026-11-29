@@ -126,11 +126,11 @@ Resultado: los procesos salen como `unconfined`, la web devuelve `HTTP/1.1 200 O
 
 **Captura 1.** `ps auxZ | grep nginx` con los procesos en `unconfined`.
 
-
+![Captura 1](img/captura-01.png)
 
 **Captura 2.** Firefox en `http://apparmor.asir.local/` mostrando la web, y el `curl` de `/fuera/` con `200`.
 
-
+![Captura 2](img/captura-02.png)
 
 ## Paso 2. Creación y ajuste del perfil con aa-genprof
 
@@ -160,7 +160,7 @@ Ya existe `/etc/apparmor.d/usr.sbin.nginx` con un perfil mínimo y `flags=(compl
 
 **Captura 3.** Terminal 1 con `aa-genprof` esperando y el texto “(S)can system log for AppArmor events”.
 
-
+![Captura 3](img/captura-03.png)
 
 ### 2.2 Terminal 2: usar Nginx (fase de aprendizaje)
 
@@ -175,7 +175,7 @@ Ahora los procesos salen como `/usr/sbin/nginx (complain)`.
 
 **Captura 4.** Terminal 2 con `ps auxZ` y los procesos en `(complain)`.
 
-
+![Captura 4](img/captura-04.png)
 
 Después se ejercitan todas las funciones que Nginx usará en producción, para que queden registradas:
 
@@ -219,9 +219,9 @@ Severity:   8
 
 Al terminar la ronda aparece “Changed Local Profiles”: se guarda con **S** (Save Changes) y se sale con **F**.
 
-**Captura 5.** Pregunta de `aa-genprof` durante el escaneo de los registros.
+**Captura 5.** Pregunta de `aa-logprof` durante el escaneo de los registros (`capability dac_override` aceptada y `net_bind_service`).
 
-
+![Captura 5](img/captura-05.png)
 
 ### 2.4 Segunda pasada con aa-logprof
 
@@ -273,9 +273,11 @@ ps auxZ | grep [n]ginx
 
 En `aa-status` debe salir `/usr/sbin/nginx` bajo “profiles are in complain mode”, y los procesos de Nginx bajo “processes are in complain mode”.
 
-**Captura 6.** `aa-status` con `/usr/sbin/nginx` en “complain mode”.
+**Captura 6.** `aa-status` con `/usr/sbin/nginx` en “complain mode” y `ps auxZ` con los procesos en `(complain)`.
 
+![Captura 6](img/captura-06a.png)
 
+![Captura 6](img/captura-06b.png)
 
 ### 3.2 Dónde se guardan los registros
 
@@ -333,7 +335,7 @@ apparmor="ALLOWED" operation="signal" class="signal" profile="/usr/sbin/nginx" c
 
 **Captura 7.** Terminal con los eventos `apparmor="ALLOWED"` de Nginx y el resumen por tipo.
 
-
+![Captura 7](img/captura-07.png)
 
 ## Paso 4. Perfil final en modo enforce
 
@@ -350,7 +352,7 @@ ps auxZ | grep [n]ginx
 
 **Captura 8.** Salida de `aa-enforce` y `ps auxZ` con los procesos en `(enforce)`.
 
-
+![Captura 8](img/captura-08.png)
 
 ### 4.2 Perfil final
 
@@ -469,13 +471,13 @@ sudo journalctl -k --since "10 min ago" | grep 'apparmor="DENIED"' | grep nginx 
 | `access.log` | Las últimas peticiones aparecen escritas |
 | Eventos DENIED en uso normal | `Sin denegaciones` |
 
-**Captura 9.** Terminal con el `curl -i` a `/` (200 OK), `reload OK`, `reopen OK` y “Sin denegaciones”.
+**Captura 9.** `systemctl is-active`, `nginx -t` y `curl -i` a `/` con `200 OK` con el perfil en enforce.
 
-
+![Captura 9](img/captura-09.png)
 
 **Captura 10.** Firefox en `http://apparmor.asir.local/` mostrando la web con el perfil en enforce.
 
-
+![Captura 10](img/captura-10.png)
 
 ### 5.2 El confinamiento bloquea lo no permitido
 
@@ -499,9 +501,9 @@ apparmor="DENIED" operation="open" class="file" profile="/usr/sbin/nginx" name="
 
 Aunque un atacante consiguiera cambiar la configuración de Nginx o explotar un fallo de *path traversal*, el proceso no podría leer nada fuera de las rutas del perfil, como `/etc/shadow` o `/home`.
 
-**Captura 11.** `curl -i` a `/fuera/` con `403 Forbidden` y la línea `apparmor="DENIED"` de `/srv/fuera/index.html`.
+**Captura 11.** `curl -i` a `/fuera/` con `403 Forbidden`.
 
-
+![Captura 11](img/captura-11.png)
 
 ### 5.3 Vuelta atrás si falta alguna regla
 

@@ -501,9 +501,11 @@ apparmor="DENIED" operation="open" class="file" profile="/usr/sbin/nginx" name="
 
 Aunque un atacante consiguiera cambiar la configuración de Nginx o explotar un fallo de *path traversal*, el proceso no podría leer nada fuera de las rutas del perfil, como `/etc/shadow` o `/home`.
 
-**Captura 11.** `curl -i` a `/fuera/` con `403 Forbidden`.
+**Captura 11.** `curl -i` a `/fuera/` con `403 Forbidden`; en el log de errores de Nginx, `Permission denied` al abrir `/srv/fuera/index.html`; y en el registro del kernel, los eventos `apparmor="DENIED"` del perfil `/usr/sbin/nginx` para ese fichero.
 
 ![Captura 11](img/captura-11.png)
+
+![Captura 11](img/captura-11b.png)
 
 ### 5.3 Vuelta atrás si falta alguna regla
 

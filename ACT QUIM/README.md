@@ -413,8 +413,13 @@ include <tunables/global>
   # --- PID ---
   /run/nginx.pid rw,
 
+  # --- Búsqueda de usuarios vía systemd (nss-systemd) ---
+  /run/systemd/userdb/ r,
+  /run/systemd/userdb/io.systemd.DynamicUser rw,
+
   # --- Información del sistema ---
   @{PROC}/sys/crypto/fips_enabled r,
+  @{PROC}/sys/kernel/random/boot_id r,
 }
 ```
 
@@ -555,6 +560,7 @@ Nginx tiene un **proceso maestro** que arranca como root y varios **workers** qu
 | Temporales | `/var/lib/nginx/** rw` | Maestro y workers | Cuerpos de peticiones grandes y respuestas de proxy/FastCGI |
 | PID | `/run/nginx.pid rw` | Maestro y `nginx -s` | systemd y `nginx -s reload` localizan al maestro con este fichero |
 | Usuarios y grupos | `include <abstractions/nameservice>` | Maestro | Resolver el usuario `www-data` |
+| Base de usuarios de systemd | `/run/systemd/userdb/io.systemd.DynamicUser rw` | Maestro | En Ubuntu 24.04 la búsqueda de `www-data` también consulta el socket de `systemd-userdb`; apareció en los registros de `aa-logprof` y la abstracción `nameservice` no lo cubre |
 | Librerías y sistema | `include <abstractions/base>`, `openssl` | Todos | Cargar `libc`, `libssl`, `libpcre2`, zona horaria |
 | `capability net_bind_service` |  | Maestro | Los puertos por debajo de 1024 (el 80) solo los abre root |
 | `capability setuid`, `setgid` |  | Maestro | Pasar los workers a `www-data` (mínimo privilegio) |

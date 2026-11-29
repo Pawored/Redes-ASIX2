@@ -102,13 +102,15 @@ Desde Windows con Win+Shift+S sobre la ventana de VMware. Se guardan en `img/` c
    ```
 
    Borrar la columna Server Name con **−**.
+
+   Más fácil: clic derecho en el título de la columna **Host** > *Edit Column*, cambiar *Fields* y OK. Luego clic derecho en el título **Server Name** > *Remove this Column*. Con el filtro del paso 8, la columna Host debe mostrar dominios tanto en las líneas del puerto 80 como en las del 443.
 8. **Filtro combinado:**
 
    ```
    http.request or tls.handshake.type eq 1
    ```
 
-   > **Captura pendiente (T1-02):** vista final con las columnas nuevas.
+   ![Vista final con las columnas nuevas y el filtro combinado](img/T1-02-columnas-final.png)
 
 9. **Exportar el perfil:** Edit > Configuration Profiles > Export > guardar `customized-profiles.zip`. Sirve para llevarlo al ordenador de clase.
 
@@ -136,7 +138,7 @@ Se escribe la expresión en la barra de filtro (verde = válida, roja = error, a
 
 Operadores: `and`/`&&`, `or`/`||`, `!`/`not`, `eq`/`==`, `contains`.
 
-> **Captura pendiente (T2-01):** los 3 botones en la barra.
+![Los botones basic, basic+ y basic+dns en la barra de filtro](img/T2-01-botones.png)
 
 ### 2.2 Recorrido por los 5 pcaps
 
@@ -150,7 +152,25 @@ Operadores: `and`/`&&`, `or`/`||`, `!`/`not`, `eq`/`==`, `contains`.
 
 En el pcap 4 se guarda también el filtro de FTP como botón.
 
-> **Capturas pendientes (T2-02 a T2-06):** una por pcap.
+**Pcap 1 de 5 – Loki Bot:** POST a `/luiz/five/fre.php` y su HTTP Stream.
+
+![Pcap 1: tráfico C2 de Loki Bot](img/T2-02-pcap1-lokibot.png)
+
+**Pcap 2 de 5 – IcedID:** botón basic.
+
+![Pcap 2: tráfico de IcedID con el filtro basic](img/T2-03-pcap2-icedid.png)
+
+**Pcap 3 de 5 – Warzone RAT:** botón basic+dns.
+
+![Pcap 3: DNS y SYN al puerto 7888 con basic+dns](img/T2-04-pcap3-warzone.png)
+
+**Pcap 4 de 5 – Infostealer por FTP:** USER/PASS en claro y STOR del fichero robado.
+
+![Pcap 4: sesión FTP con credenciales y exfiltración](img/T2-05-pcap4-ftp.png)
+
+**Pcap 5 de 5 – Spambot:** `smtp.data.fragment` con los 7 correos sin cifrar.
+
+![Pcap 5: correos sin cifrar del spambot](img/T2-06-pcap5-spambot.png)
 
 ---
 
@@ -179,7 +199,19 @@ En el pcap 4 se guarda también el filtro de FTP como botón.
 | 4 | 172.16.1.62 | ee:eb:5a:4b:32:bb | — | — | Google Pixel 4a (5G), Android 13, Chrome 113 |
 | 5 | 172.16.1.35 | 36:de:af:61:93:31 | — | — | iPhone con iOS 16.4.1, Safari |
 
-> **Capturas pendientes (T3-01 a T3-05):** una por pcap mostrando el dato clave.
+**Pcap 1 – DHCP:** MAC, IP solicitada y nombre de host.
+
+![Pcap 1: DHCP Request con MAC, IP y Host Name](img/T3-01-dhcp.png)
+
+**Pcap 2 – NBNS:** nombre NetBIOS DESKTOP-HVKYP4S.
+
+![Pcap 2: registros NBNS de DESKTOP-HVKYP4S](img/T3-02-nbns.png)
+
+**Pcap 3 – Kerberos:** columna CNameString con la cuenta de usuario y la del equipo.
+
+![Pcap 3: columna CNameString con rene.mccollum](img/T3-03-kerberos.png)
+
+> **Capturas pendientes:** LDAP (pcap 3) y User-Agent (pcaps 3, 4 y 5).
 
 La MAC y el User-Agent se pueden falsificar o anonimizar. Una identificación fiable cruza varias fuentes (DHCP + NBNS + Kerberos).
 

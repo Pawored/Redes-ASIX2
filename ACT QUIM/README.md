@@ -17,14 +17,14 @@ Nginx queda confinado con un perfil de AppArmor creado en modo complain y aplica
 
 | Elemento | Valor |
 | --- | --- |
-| Sistema | Ubuntu 24.04 LTS (máquina virtual en VMware Workstation) |
-| Red | Adaptador 1 NAT (`ens33`, internet) + Adaptador 2 Solo anfitrión (`ens37`, `192.168.88.128`) |
-| Cliente | Windows (anfitrión, `192.168.88.1`) con navegador, y `curl` en la VM |
+| Sistema | Ubuntu Desktop 24.04 LTS (máquina virtual en VMware Workstation, 4 GB de RAM, 2 CPU, 50 GB de disco) |
+| Red | Un adaptador en NAT (VMnet8), IP por DHCP |
+| Cliente | Firefox en la propia VM y `curl` |
 | Servidor web | nginx 1.24.0 (paquete de Ubuntu) |
 | AppArmor | 4.0.1 (`apparmor`, `apparmor-utils`) |
 | Sitio de prueba | `apparmor.asir.local` → `/var/www/apparmor` |
 | Ruta de prueba de bloqueo | `/fuera/` → `/srv/fuera` (no está en el perfil) |
-| Registros | `journalctl -k` y `/var/log/syslog` |
+| Registros | `journalctl -k` y `/var/log/syslog` (paquete `rsyslog`) |
 
 ### Comandos clave
 
@@ -45,7 +45,7 @@ Al acabar este paso, Nginx sirve la web de prueba y, sin AppArmor, también pued
 
 ```bash
 sudo apt update
-sudo apt install -y nginx apparmor apparmor-utils curl
+sudo apt install -y nginx apparmor apparmor-utils curl rsyslog
 ```
 
 | Paquete | Para qué |
@@ -54,6 +54,7 @@ sudo apt install -y nginx apparmor apparmor-utils curl
 | `apparmor` | Módulo de seguridad y `apparmor_parser` (normalmente ya viene en Ubuntu) |
 | `apparmor-utils` | `aa-genprof`, `aa-logprof`, `aa-complain`, `aa-enforce`, `aa-status` |
 | `curl` | Peticiones HTTP de prueba desde la terminal |
+| `rsyslog` | Crea `/var/log/syslog`, donde `aa-genprof` y `aa-logprof` leen los eventos (Ubuntu Desktop puede no traerlo) |
 
 ```bash
 nginx -v                              # nginx version: nginx/1.24.0 (Ubuntu)
@@ -107,17 +108,11 @@ sudo systemctl reload nginx
 
 ### 1.4 Resolución de nombres
 
-En la VM:
-
 ```bash
 echo "127.0.0.1 apparmor.asir.local" | sudo tee -a /etc/hosts
 ```
 
-En Windows (anfitrión), en `C:\Windows\System32\drivers\etc\hosts`:
-
-```
-192.168.88.128  apparmor.asir.local
-```
+Las pruebas con navegador se hacen con Firefox en la propia VM.
 
 ### 1.5 Comprobación antes de AppArmor
 
@@ -133,7 +128,7 @@ Resultado: los procesos salen como `unconfined`, la web devuelve `HTTP/1.1 200 O
 
 
 
-**Captura 2.** Navegador de Windows en `http://apparmor.asir.local/` mostrando la web, y el `curl` de `/fuera/` con `200`.
+**Captura 2.** Firefox en `http://apparmor.asir.local/` mostrando la web, y el `curl` de `/fuera/` con `200`.
 
 
 
@@ -473,7 +468,7 @@ sudo journalctl -k --since "10 min ago" | grep 'apparmor="DENIED"' | grep nginx 
 
 
 
-**Captura 10.** Navegador de Windows en `http://apparmor.asir.local/` mostrando la web con el perfil en enforce.
+**Captura 10.** Firefox en `http://apparmor.asir.local/` mostrando la web con el perfil en enforce.
 
 
 
